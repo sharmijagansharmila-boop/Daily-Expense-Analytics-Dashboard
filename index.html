@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Dashboard</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#f0f2f5;padding:15px;margin:0}
+    h1{text-align:center;color:#333}
+  .card{background:white;padding:20px;margin:15px 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+    select,input,button{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box}
+    button{background:#4CAF50;color:white;border:none;cursor:pointer;font-weight:bold}
+    button:hover{background:#45a049}
+    #balance{font-size:28px;text-align:center;font-weight:bold;margin:10px 0}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border:1px solid #ddd;padding:10px;text-align:left}
+    th{background:#f2f2f2}
+  .income{color:green}
+  .expense{color:red}
+    ul{padding-left:20px;margin:5px 0}
+  </style>
+</head>
+<body>
+
+  <h1>💰 Daily Expense Dashboard</h1>
+
+  <div class="card">
+    <h3>Add Transaction</h3>
+    <select id="type">
+      <option value="Income">Income</option>
+      <option value="Expense">Expense</option>
+    </select>
+    <input type="text" id="category" placeholder="Category e.g. Salary, Food">
+    <input type="number" id="amount" placeholder="Amount ₹">
+    <button onclick="addData()">Add</button>
+  </div>
+
+  <div class="card">
+    <h3>Total Balance</h3>
+    <div id="balance">₹0</div>
+  </div>
+
+  <div class="card">
+    <h3>All Transactions</h3>
+    <table>
+      <thead><tr><th>Type</th><th>Category</th><th>Amount</th></tr></thead>
+      <tbody id="dataList"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Category Summary</h3>
+    <b>Income:</b>
+    <ul id="incomeList"><li>No data</li></ul>
+    <b>Expense:</b>
+    <ul id="expenseList"><li>No data</li></ul>
+  </div>
+
+  <script>
+    var allData = [];
+    var incomeSum = {};
+    var expenseSum = {};
+
+    function addData() {
+      var type = document.getElementById('type').value;
+      var cat = document.getElementById('category').value.trim();
+      var amt = parseFloat(document.getElementById('amount').value);
+
+      if (cat === "" || isNaN(amt) || amt <= 0) {
+        alert("Category & Amount சரியா போடு பா");
+        return;
+      }
+
+      allData.push({type: type, category: cat, amount: amt});
+
+      if (type === "Income") {
+        incomeSum[cat] = (incomeSum[cat] || 0) + amt;
+      } else {
+        expenseSum[cat] = (expenseSum[cat] || 0) + amt;
+      }
+
+      document.getElementById('category').value = "";
+      document.getElementById('amount').value = "";
+      updatePage();
+    }
+
+    function updatePage() {
+      var totalBal = 0;
+      var tableData = "";
+      var incomeData = "";
+      var expenseData = "";
+
+      for (var i = 0; i < allData.length; i++) {
+        var item = allData[i];
+        if (item.type === "Income") totalBal += item.amount;
+        else totalBal -= item.amount;
+
+        tableData += "<tr><td class='" + item.type.toLowerCase() + "'>" + item.type + "</td><td>" + item.category + "</td><td>₹" + item.amount + "</td></tr>";
+      }
+
+      for (var key in incomeSum) {
+        incomeData += "<li>" + key + ": ₹" + incomeSum[key] + "</li>";
+      }
+      for (var key in expenseSum) {
+        expenseData += "<li>" + key + ": ₹" + expenseSum[key] + "</li>";
+      }
+
+      document.getElementById('balance').innerText = "₹" + totalBal;
+      document.getElementById('dataList').innerHTML = tableData;
+      document.getElementById('incomeList').innerHTML = incomeData || "<li>No data</li>";
+      document.getElementById('expenseList').innerHTML = expenseData || "<li>No data</li>";
+    }
+  </script>
+
+</body>
+</html>
